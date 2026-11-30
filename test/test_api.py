@@ -1,4 +1,8 @@
-"""Tests de l'API — étape 2.
+"""Tests de l'API — étape 2 (corrigé).
+
+Le TestClient doit être utilisé avec `with` pour que le lifespan
+de FastAPI se déclenche et charge le modèle au démarrage.
+Sans `with`, le modèle reste à None et /predict répond 503.
 
 Lance avec : pytest
 """
@@ -6,8 +10,6 @@ Lance avec : pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
-
-client = TestClient(app)
 
 VALID_CUSTOMER = {
     "gender": "Female",
@@ -33,13 +35,16 @@ VALID_CUSTOMER = {
 
 
 def test_health():
-    response = client.get("/health")
+    with TestClient(app) as client:
+        response = client.get("/health")
     assert response.status_code == 200
     assert response.json()["status"] == "ok"
+    assert response.json()["model_loaded"] is True
 
 
 def test_predict_valid():
-    response = client.post("/predict", json=VALID_CUSTOMER)
+    with TestClient(app) as client:
+        response = client.post("/predict", json=VALID_CUSTOMER)
     assert response.status_code == 200
     data = response.json()
     assert isinstance(data["churn"], bool)
@@ -50,5 +55,6 @@ def test_predict_valid():
 def test_predict_invalid():
     # tenure négatif : Pydantic doit rejeter avec 422.
     bad = {**VALID_CUSTOMER, "tenure": -1}
-    response = client.post("/predict", json=bad)
+    with TestClient(app) as client:
+        response = client.post("/predict", json=bad)
     assert response.status_code == 422
