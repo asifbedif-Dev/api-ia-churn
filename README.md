@@ -1,7 +1,16 @@
+
 # API IA — Prédiction de churn
 
 API FastAPI qui prédit si un client télécom va résilier,
 à partir du dataset Telco Customer Churn (Kaggle).
+
+## Démo en ligne
+
+API déployée : https://api-ia-churn.onrender.com
+
+- `GET /health` — état de l'API
+- `POST /predict` — prédiction de churn
+- `GET /docs` — documentation interactive
 
 ## Lancer en local
 
